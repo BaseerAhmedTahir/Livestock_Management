@@ -2,7 +2,9 @@
 
 A full-stack livestock management platform for farm owners and caretakers — track animals, monitor health, manage finances, and identify livestock by QR code, all from the browser.
 
-**[Live demo →](https://livestock-management.vercel.app)**
+**[Open the sign-in page](https://livestock-management.vercel.app)** · [View screenshot](docs/screenshot.png)
+
+Access to farm records requires an account. Use a separate test project and sample records for development.
 
 ![LivestockPro sign-in](docs/screenshot.png)
 
@@ -49,18 +51,32 @@ cd Livestock_Management
 npm install
 ```
 
-Create a `.env` file with your Supabase credentials:
+### Configure Supabase
+
+For a fresh project, review the SQL files in [supabase/migrations](supabase/migrations) and apply them in timestamp order to your development database. If you already have a database, check migration history before applying any missing changes.
+
+Create a local `.env` in the project root. Use the project URL and the public anon key for the same project. Never put a service role key in client code.
 
 ```env
 VITE_SUPABASE_URL=your-project-url
 VITE_SUPABASE_ANON_KEY=your-anon-key
 ```
 
-Then start the dev server:
+Restart Vite after changing environment variables. For a hosted build, set the variables in the deployment environment and rebuild.
 
 ```bash
 npm run dev
 ```
+
+### Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Missing Supabase environment variables | Check both `VITE_` names in the project root, then restart the development server or rebuild. |
+| Sign-in works but farm data is unavailable | Select **Try again**. If it persists, check the project status and the account’s membership in `user_business_roles`. Verify that migrations have been applied. |
+| A new owner sees the setup screen | This is expected after a successful lookup with no farms. If you expected existing records, verify the selected project and account before creating a farm. |
+
+For recurring connection problems, include the environment, time, role and sanitized error code in [issue #2](https://github.com/BaseerAhmedTahir/Livestock_Management/issues/2). Keep credentials and farm records private.
 
 ## License
 

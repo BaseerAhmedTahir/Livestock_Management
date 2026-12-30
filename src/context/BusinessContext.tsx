@@ -23,7 +23,7 @@ export const BusinessProvider: React.FC<BusinessProviderProps> = ({ children, us
   const [showCaretakerError, setShowCaretakerError] = useState(false);
   const [hasLoadedInitialData, setHasLoadedInitialData] = useState(false);
 
-  const { isAuthStateChanging } = useAuth();
+  const { isAuthStateChanging, signOut } = useAuth();
 
   // Default permissions for caretakers
   const getDefaultCaretakerPermissions = (): Record<string, boolean> => ({
@@ -173,9 +173,7 @@ export const BusinessProvider: React.FC<BusinessProviderProps> = ({ children, us
 
       // Check if profile is still null after creation attempts
       if (!profile) {
-        console.error('Failed to create or retrieve user profile');
-        setLoading(false);
-        return;
+        throw new Error('Unable to load the user profile');
       }
 
       setUserProfile({
@@ -383,7 +381,7 @@ export const BusinessProvider: React.FC<BusinessProviderProps> = ({ children, us
       setHasLoadedInitialData(true);
     } catch (error) {
       console.error('Error loading business data:', error);
-      setError(error instanceof Error ? error.message : 'Failed to load business data');
+      setError('We could not load your farm records. Check your connection and try again.');
     } finally {
       setLoading(false);
     }
@@ -818,6 +816,28 @@ export const BusinessProvider: React.FC<BusinessProviderProps> = ({ children, us
   // Show caretaker error if needed
   if (showCaretakerError) {
     return <CaretakerAccessError />;
+  }
+
+  // An unsuccessful read does not mean the user needs to create a farm.
+  if (user && error && !loading) {
+    return (
+      <main className="min-h-screen grid place-items-center bg-gray-50 p-6">
+        <section role="alert" className="max-w-md rounded-xl bg-white p-6 shadow">
+          <h1 className="text-xl font-semibold text-gray-900">Farm data unavailable</h1>
+          <p className="my-4 text-gray-700">{error}</p>
+          <div className="flex gap-4">
+            <button type="button" className="rounded-lg bg-emerald-700 px-4 py-2 text-white"
+              onClick={() => void loadBusinessData()}>
+              Try again
+            </button>
+            <button type="button" className="text-gray-700 underline"
+              onClick={() => void signOut()}>
+              Sign out
+            </button>
+          </div>
+        </section>
+      </main>
+    );
   }
 
   const value: BusinessContextType = {
